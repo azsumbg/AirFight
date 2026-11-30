@@ -488,18 +488,30 @@ air::HERO::HERO(float sx, float sy) :PROTON(sx, sy, 84.0f, 100.0f)
 
 void air::HERO::set_angle(dirs rotation_dir)
 {
+
 	if (rotation_dir == dirs::left)
 	{
-		move_ex -= 10.0f;
 		fly_angle -= 10.0f;
 		if (fly_angle < 0)fly_angle = 360.0f;
 	}
 	else if (rotation_dir == dirs::right)
 	{
-		move_ex += 10.0f;
 		fly_angle += 10.0f;
 		if (fly_angle > 360.0f)fly_angle = 0;
 	}
+
+	float move_ex_stepping = fly_angle / 360.0f;
+	if (fly_angle > 180.0f)move_ex_stepping = (fly_angle - 180.0f) / 360.0f;
+
+	if (fly_angle == 90.0f)move_ex = scr_width;
+	else if (fly_angle == 180.0f || fly_angle == 360.0f)move_ex = center.x;
+	if (fly_angle == 270.0f)move_ex = 1.0f;
+	else
+	{
+		if (fly_angle > 180.0f)move_ex = center.x * move_ex_stepping;
+		else move_ex = scr_width - center.x * move_ex_stepping;
+	}
+
 }
 
 float air::HERO::get_angle() const
@@ -524,7 +536,7 @@ int air::HERO::get_frame()
 
 void air::HERO::move(float gear)
 {
-	float my_speed = speed * 4.0f + gear / 5.0f;
+	float my_speed = speed * 10.0f + gear / 5.0f;
 
 	start.x += move_next_x * my_speed;
 	start.y += move_next_y * my_speed;
