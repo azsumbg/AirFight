@@ -203,6 +203,19 @@ namespace air
 			return max_size;
 		}
 
+		T& front()
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+
+			return *mPtr;
+		}
+		T& back()
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+
+			return mPtr[next_pos - 1];
+		}
+
 		void clear()
 		{
 			free(mPtr);
@@ -738,6 +751,8 @@ namespace air
 		void set_angle(dirs rotation_dir);
 
 		float get_angle() const;
+
+		int get_frame();
 
 		void move(float gear);
 	};

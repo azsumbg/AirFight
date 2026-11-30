@@ -348,13 +348,13 @@ bool air::FIELD::move(dirs to_where, float gear)
 	case dirs::down:
 		start.y += my_speed;
 		set_edges();
-		if (start.y >= 2.0f * scr_height)return false;
+		if (start.y >= 2.0f * _height)return false;
 		break;
 
 	case dirs::up:
 		start.y -= my_speed;
 		set_edges();
-		if (end.y <= -scr_height)return false;
+		if (end.y <= -_height)return false;
 		break;
 	}
 
@@ -567,6 +567,19 @@ void air::HERO::set_angle(dirs rotation_dir)
 float air::HERO::get_angle() const
 {
 	return fly_angle;
+}
+
+int air::HERO::get_frame()
+{
+	--frame_delay;
+	if (frame_delay <= 0)
+	{
+		frame_delay = 12;
+		++frame;
+		if (frame > max_frames)frame = 0;
+	}
+
+	return frame;
 }
 
 void air::HERO::move(float gear)
