@@ -490,82 +490,22 @@ void air::HERO::set_angle(dirs rotation_dir)
 {
 	if (rotation_dir == dirs::left)
 	{
-		if (move_ex - 10.0f > 0) set_path(move_ex - 10.0f, move_ey);
-		else
-		{
-			set_path(0, move_ey);
-			fly_angle = 270.0f;
-			return;
-		}
-
-		if (move_ex == center.x)
-		{
-			fly_angle = 0;
-			return;
-		}
-		else if (move_ex > center.x)
-		{
-			float opposite{ 0 };
-			float adjanced{ 0 };
-
-			opposite = move_ex - center.x;
-			adjanced = center.y - sky;
-
-			fly_angle = std::atan2f(opposite, adjanced) + (180.0f / 3.1415f);
-		}
-		else if (move_ex < center.x)
-		{
-			float opposite{ 0 };
-			float adjanced{ 0 };
-
-			opposite = center.x - move_ex;
-			adjanced = center.y - sky;
-
-			fly_angle = std::atan2f(opposite, adjanced) + (180.0f / 3.1415f);
-			fly_angle += 270.0f;
-		}
+		move_ex -= 10.0f;
+		fly_angle -= 10.0f;
+		if (fly_angle < 0)fly_angle = 360.0f;
 	}
 	else if (rotation_dir == dirs::right)
 	{
-		if (move_ex + 10.0f < scr_width) set_path(move_ex + 10.0f, move_ey);
-		else
-		{
-			set_path(scr_width, move_ey);
-			fly_angle = 90.0f;
-			return;
-		}
-
-		if (move_ex == center.x)
-		{
-			fly_angle = 0;
-			return;
-		}
-		else if (move_ex > center.x)
-		{
-			float opposite{ 0 };
-			float adjanced{ 0 };
-
-			opposite = move_ex - center.x;
-			adjanced = center.y - sky;
-
-			fly_angle = std::atan2f(opposite, adjanced) + (180.0f / 3.1415f);
-		}
-		else if (move_ex < center.x)
-		{
-			float opposite{ 0 };
-			float adjanced{ 0 };
-
-			opposite = center.x - move_ex;
-			adjanced = center.y - sky;
-
-			fly_angle = std::atan2f(opposite, adjanced) + (180.0f / 3.1415f);
-			fly_angle += 270.0f;
-		}
+		move_ex += 10.0f;
+		fly_angle += 10.0f;
+		if (fly_angle > 360.0f)fly_angle = 0;
 	}
 }
 
 float air::HERO::get_angle() const
 {
+	if (fly_angle >= 360.0f)return 0;
+
 	return fly_angle;
 }
 
