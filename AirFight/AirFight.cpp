@@ -336,13 +336,13 @@ bool air::FIELD::move(dirs to_where, float gear)
 	case dirs::left:
 		start.x -= my_speed;
 		set_edges();
-		if (end.x <= -scr_width)return false;
+		if (end.x <= -scr_width / 3.0f)return false;
 		break;
 
 	case dirs::right:
 		start.x += my_speed;
 		set_edges();
-		if (start.x >= 2.0f * scr_width)return false;
+		if (start.x >= scr_width + scr_width / 3.0f)return false;
 		break;
 
 	case dirs::down:
@@ -651,6 +651,7 @@ air::EVILS::EVILS(evils _what, float _sx, float _sy) :PROTON(_sx, _sy)
 	if (center.x > scr_width / 2.0f)tx = -scr_width / 3.0f;
 
 	set_path(tx, ground);
+	set_fly_angle();
 }
 
 void air::EVILS::move(float gear)
@@ -661,209 +662,211 @@ void air::EVILS::move(float gear)
 	start.y += move_next_y * my_speed;
 	set_edges();
 
-	if (move_ex > move_sx)
+	if (start.x <= -scr_width / 3.0f)
 	{
-		if (move_ey > move_sy)
-		{
-			if (center.x >= move_ex && center.y >= move_ey)
-			{
-				state = states::patrol;
-				
-				float tempX = scr_width;
-				float tempY = ground;
+		state = states::patrol;
 
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
+		float tempY{ ground };
+		if (center.y > scr_height / 2.0f)tempY = sky;
 
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey < move_sy)
-		{
-			if (center.x >= move_ex && center.y <= move_ey)
-			{
-				state = states::patrol;
-
-				float tempX = scr_width;
-				float tempY = ground;
-
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey == move_sy)
-		{
-			if (center.x >= move_ex)
-			{
-				state = states::patrol;
-
-				float tempX = scr_width;
-				float tempY = ground;
-
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
+		set_path(scr_width + scr_width / 3.0f, tempY);
 	}
-	else if (move_ex < move_sx)
+	else if (end.x >= scr_width + scr_width / 3.0f)
 	{
-		if (move_ey > move_sy)
-		{
-			if (center.x <= move_ex && center.y >= move_ey)
-			{
-				state = states::patrol;
+		state = states::patrol;
 
-				float tempX = scr_width;
-				float tempY = ground;
+		float tempY{ ground };
+		if (center.y > scr_height / 2.0f)tempY = sky;
 
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey < move_sy)
-		{
-			if (center.x <= move_ex && center.y <= move_ey)
-			{
-				state = states::patrol;
-
-				float tempX = scr_width;
-				float tempY = ground;
-
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey == move_sy)
-		{
-			if (center.x <= move_ex)
-			{
-				state = states::patrol;
-
-				float tempX = scr_width;
-				float tempY = ground;
-
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
+		set_path(-scr_width / 3.0f, tempY);
 	}
-	else if (move_ex == move_sx)
+	else if (start.y <= sky - 200.0f)
 	{
-		if (move_ey > move_sy)
-		{
-			if (center.y >= move_ey)
-			{
-				state = states::patrol;
+		state = states::patrol;
 
-				float tempX = scr_width;
-				float tempY = ground;
+		float tempx{ scr_width + scr_width / 3.0f };
+		if (center.x > scr_width / 2.0f)tempx = -scr_width / 3.0f;
 
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
+		set_path(tempx, ground + 200.0f);
+	}
+	else if (end.y >= ground + 200.0f)
+	{
+		state = states::patrol;
 
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey < move_sy)
-		{
-			if (center.y <= move_ey)
-			{
-				state = states::patrol;
+		float tempx{ scr_width + scr_width / 3.0f };
+		if (center.x > scr_width / 2.0f)tempx = -scr_width / 3.0f;
 
-				float tempX = scr_width;
-				float tempY = ground;
-
-				if (center.x > scr_width / 2.0f)tempX = 0;
-				if (center.y > scr_height / 2.0f)tempY = sky;
-
-				set_path(tempX, tempY);
-			}
-		}
-		else if (move_ey == move_sy)
-		{
-			state = states::patrol;
-
-			float tempX = scr_width;
-			float tempY = ground;
-
-			if (center.x > scr_width / 2.0f)tempX = 0;
-			if (center.y > scr_height / 2.0f)tempY = sky;
-
-			set_path(tempX, tempY);
-		}
+		set_path(tempx, sky - 200.0f);
 	}
 	else
 	{
-		if (start.x <= -scr_width / 3.0f)
+		if (move_ex > move_sx)
 		{
-			state = states::patrol;
+			if (move_ey > move_sy)
+			{
+				if (center.x >= move_ex && center.y >= move_ey)
+				{
+					state = states::patrol;
 
-			float tempY{ ground };
-			if (center.y > scr_height / 2.0f)tempY = sky;
+					float tempX = scr_width;
+					float tempY = ground;
 
-			set_path(scr_width + scr_width / 3.0f, tempY);
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey < move_sy)
+			{
+				if (center.x >= move_ex && center.y <= move_ey)
+				{
+					state = states::patrol;
+
+					float tempX = scr_width;
+					float tempY = ground;
+
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey == move_sy)
+			{
+				if (center.x >= move_ex)
+				{
+					state = states::patrol;
+
+					float tempX = scr_width;
+					float tempY = ground;
+
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
 		}
-		if (end.x >= scr_width)
+		else if (move_ex < move_sx)
 		{
-			state = states::patrol;
+			if (move_ey > move_sy)
+			{
+				if (center.x <= move_ex && center.y >= move_ey)
+				{
+					state = states::patrol;
 
-			float tempY{ ground };
-			if (center.y > scr_height / 2.0f)tempY = sky;
+					float tempX = scr_width;
+					float tempY = ground;
 
-			set_path(-scr_width / 3.0f, tempY);
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey < move_sy)
+			{
+				if (center.x <= move_ex && center.y <= move_ey)
+				{
+					state = states::patrol;
+
+					float tempX = scr_width;
+					float tempY = ground;
+
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey == move_sy)
+			{
+				if (center.x <= move_ex)
+				{
+					state = states::patrol;
+
+					float tempX = scr_width;
+					float tempY = ground;
+
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
 		}
-		if (start.y <= sky - 200.0f)
+		else if (move_ex == move_sx)
 		{
-			state = states::patrol;
+			if (move_ey > move_sy)
+			{
+				if (center.y >= move_ey)
+				{
+					state = states::patrol;
 
-			float tempx{ scr_width + scr_width / 3.0f };
-			if (center.x > scr_width / 2.0f)tempx = -scr_width / 3.0f;
+					float tempX = scr_width;
+					float tempY = ground;
 
-			set_path(tempx, ground + 200.0f);
-		}
-		if (end.y >= ground + 200.0f)
-		{
-			state = states::patrol;
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
 
-			float tempx{ scr_width + scr_width / 3.0f };
-			if (center.x > scr_width / 2.0f)tempx = -scr_width / 3.0f;
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey < move_sy)
+			{
+				if (center.y <= move_ey)
+				{
+					state = states::patrol;
 
-			set_path(tempx, sky - 200.0f);
+					float tempX = scr_width;
+					float tempY = ground;
+
+					if (center.x > scr_width / 2.0f)tempX = 0;
+					if (center.y > scr_height / 2.0f)tempY = sky;
+
+					set_path(tempX, tempY);
+				}
+			}
+			else if (move_ey == move_sy)
+			{
+				state = states::patrol;
+
+				float tempX = scr_width;
+				float tempY = ground;
+
+				if (center.x > scr_width / 2.0f)tempX = 0;
+				if (center.y > scr_height / 2.0f)tempY = sky;
+
+				set_path(tempX, tempY);
+			}
 		}
 	}
 }
 
-void air::EVILS::set_fly_angle(float sx, float sy)
+void air::EVILS::set_fly_angle()
 {
-	float oppos{ 0 };
-	float adjanced{ ground - center.y };
+	float adjanced { 0 };
+	float oppos { move_ey - center.y };
 
 	if (move_ex == center.x)
 	{
-		fly_angle = 0;
+		if (move_ey >= center.y)fly_angle = 0;
+		else if (move_ey < center.y)fly_angle = 180.0f;
 		return;
 	}
-	else if (move_ex < center.x)oppos = center.x - move_ex;
-	else if (move_ex > center.x)oppos = move_ex - center.x;
+	else if (move_ex < center.x)adjanced = center.x - move_ex;
+	else if (move_ex > center.x)adjanced = move_ex - center.x;
 	
 	if (move_ey == center.y)
 	{
 		if (move_ex == center.x)fly_angle = 0;
 		else if (move_ex < center.x)fly_angle = 90.0f;
 		else if (move_ex > center.x)fly_angle = 270.0f;
-		
+
 		return;
 	}
+	else if (move_ey < center.y)oppos = center.y - move_ey;
 
 	fly_angle = std::atan2f(oppos, adjanced) + (180.0f / 3.1415f);
 }
@@ -953,21 +956,114 @@ bool air::Intersect(D2D1_RECT_F first, D2D1_RECT_F second)
 		second.top));
 }
 
-void air::EvilNextMove(EVILS& evil, BAG<D2D1_RECT_F>& assets, D2D1_POINT_2F hero_center)
+void air::EvilNextMove(EVILS*& evil, BAG<D2D1_RECT_F>& assets, D2D1_POINT_2F hero_center)
 {
-	if (Distance(evil.center, hero_center) < 200.0f)
+	if (Distance(evil->center, hero_center) < 100.0f)
 	{
-		evil.state = states::attack;
+		evil->state = states::attack;
+		evil->set_path(hero_center.x, hero_center.y);
+		evil->set_fly_angle();
 		return;
 	}
 	else if (!assets.empty())
 	{
-		Sort(assets, evil.center);
+		Sort(assets, evil->center);
 		
 		D2D1_POINT_2F asset_center{ D2D1_POINT_2F(assets[0].left + (assets[0].right - assets[0].left) / 2.0f,
 			assets[0].top + (assets[0].bottom - assets[0].top) / 2.0f) };
 		
-		evil.set_path(asset_center.x, asset_center.y);
-		evil.state = states::move;
+		evil->set_path(asset_center.x, asset_center.y);
+		evil->set_fly_angle();
+		evil->state = states::move;
+	}
+	else if (evil->state == states::attack)
+	{
+		if (scr_width / 2.0f > evil->center.x)
+		{
+			if (scr_height / 2.0f > evil->center.y)
+			{
+				float tempX = scr_width;
+				float tempY = ground;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f < evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = scr_width;
+				float tempY = sky;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f == evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = scr_width;
+				float tempY = evil->center.y;
+
+				evil->set_path(tempX, tempY);
+			}
+		}
+		else if (scr_width / 2.0f < evil->center.x)
+		{
+			if (scr_height / 2.0f > evil->center.y)
+			{
+				float tempX = 0;
+				float tempY = ground;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f < evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = 0;
+				float tempY = sky;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f == evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = 0;
+				float tempY = evil->center.y;
+
+				evil->set_path(tempX, tempY);
+			}
+		}
+		else if (scr_width / 2.0f == evil->center.x)
+		{
+			if (scr_height / 2.0f > evil->center.y)
+			{
+				float tempX = scr_width;
+				float tempY = evil->center.y;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f < evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = scr_width;
+				float tempY = evil->center.y;
+
+				evil->set_path(tempX, tempY);
+			}
+			else if (scr_height / 2.0f == evil->center.y)
+			{
+				evil->state = states::patrol;
+
+				float tempX = scr_width;
+				float tempY = evil->center.y;
+
+				evil->set_path(tempX, tempY);
+			}
+		}
+
+		evil->set_fly_angle();
+		evil->state = states::patrol;
 	}
 }
