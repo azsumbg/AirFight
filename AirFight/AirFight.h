@@ -369,17 +369,21 @@ namespace air
 
 				for (size_t i = index; i < next_pos - 1; ++i)mPtr[i] = mPtr[i + 1];
 
-				--max_size;
-				--next_pos;
-
-				T* temp{ reinterpret_cast<T*>(realloc(mPtr, max_size * sizeof(T))) };
-
-				if (!temp)throw EXCEPTION();
-				else
+				if (max_size > 1)
 				{
-					mPtr = temp;
-					temp = nullptr;
+					--max_size;
+					--next_pos;
+
+					T* temp{ reinterpret_cast<T*>(realloc(mPtr, max_size * sizeof(T))) };
+
+					if (!temp)throw EXCEPTION();
+					else
+					{
+						mPtr = temp;
+						temp = nullptr;
+					}
 				}
+				else clear();
 			}
 		}
 

@@ -846,29 +846,12 @@ void air::EVILS::move(float gear)
 
 void air::EVILS::set_fly_angle()
 {
-	float adjanced { 0 };
-	float oppos { move_ey - center.y };
-
-	if (move_ex == center.x)
-	{
-		if (move_ey >= center.y)fly_angle = 0;
-		else if (move_ey < center.y)fly_angle = 180.0f;
-		return;
-	}
-	else if (move_ex < center.x)adjanced = center.x - move_ex;
-	else if (move_ex > center.x)adjanced = move_ex - center.x;
+	float adjanced{ center.x - move_ex };
+	float oppos { center.y - move_ey };
 	
-	if (move_ey == center.y)
-	{
-		if (move_ex == center.x)fly_angle = 0;
-		else if (move_ex < center.x)fly_angle = 90.0f;
-		else if (move_ex > center.x)fly_angle = 270.0f;
+	fly_angle = std::atan2f(oppos, adjanced) * (180.0f / 3.1415f);
 
-		return;
-	}
-	else if (move_ey < center.y)oppos = center.y - move_ey;
-
-	fly_angle = std::atan2f(oppos, adjanced) + (180.0f / 3.1415f);
+	fly_angle -= 90.0f;
 }
 
 float air::EVILS::get_fly_angle() const
@@ -958,7 +941,7 @@ bool air::Intersect(D2D1_RECT_F first, D2D1_RECT_F second)
 
 void air::EvilNextMove(EVILS*& evil, BAG<D2D1_RECT_F>& assets, D2D1_POINT_2F hero_center)
 {
-	if (Distance(evil->center, hero_center) < 100.0f)
+	if (Distance(evil->center, hero_center) <= 200.0f)
 	{
 		evil->state = states::attack;
 		evil->set_path(hero_center.x, hero_center.y);
@@ -976,7 +959,7 @@ void air::EvilNextMove(EVILS*& evil, BAG<D2D1_RECT_F>& assets, D2D1_POINT_2F her
 		evil->set_fly_angle();
 		evil->state = states::move;
 	}
-	else if (evil->state == states::attack)
+	else if (evil->state == states::attack && Distance(evil->center, hero_center) > 200.0f)
 	{
 		if (scr_width / 2.0f > evil->center.x)
 		{
