@@ -846,9 +846,9 @@ void air::EVILS::move(float gear)
 
 void air::EVILS::set_fly_angle()
 {
-	float adjanced{ center.x - move_ex };
-	float oppos { center.y - move_ey };
-	
+	float adjanced{ move_ex - center.x };
+	float oppos{ move_ey - center.x };
+
 	fly_angle = std::atan2f(oppos, adjanced) * (180.0f / 3.1415f);
 
 	fly_angle -= 90.0f;
