@@ -72,6 +72,8 @@ namespace air
 		int delay{ 80 };
 		int max_delay{ delay };
 
+		bool _taken = false;
+
 	public:
 		assets type{ assets::points };
 		D2D1_RECT_F position{};
@@ -79,6 +81,8 @@ namespace air
 		FADING(assets what, float sx, float sy);
 
 		float get_opacity();
+
+		void taken();
 	};
 
 	template<typename T> class BAG
@@ -702,8 +706,8 @@ namespace air
 
 		float altitude{ 1.0f };
 
-		int altitude_delay{ 40 };
-		int max_altitude_delay{ 40 };
+		int altitude_delay{ 10 };
+		int max_altitude_delay{ 10 };
 
 		SHOT(ammo _what, float _sx, float _sy, float _ex, float _ey, int _damage);
 
@@ -727,14 +731,18 @@ namespace air
 		int frame_delay{ 3 };
 		int max_frame_delay{ 3 };
 
-		EXPLOSION(float _sx, float _sy);
+		bool is_mini{ false };
+
+		EXPLOSION(float _sx, float _sy, bool _mini = false);
 
 	public:
 		int get_frame();
 
+		bool mini_eplosion()const;
+
 		void Release();
 
-		static EXPLOSION* create(float sx, float sy);
+		static EXPLOSION* create(float sx, float sy, bool mini = false);
 	};
 
 	class AIRFIGHT_API HERO :public PROTON

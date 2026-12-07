@@ -74,6 +74,8 @@ air::FADING::FADING(assets what, float sx, float sy)
 
 float air::FADING::get_opacity()
 {
+	if (!taken)return 1.0f;
+
 	--delay;
 	if (delay <= 0)
 	{
@@ -83,6 +85,11 @@ float air::FADING::get_opacity()
 	}
 
 	return opacity;
+}
+
+void air::FADING::taken()
+{
+	_taken = true;
 }
 
 //////////////////////////////////////////
@@ -269,7 +276,7 @@ air::FIELD::FIELD(fields _what, float _sx, float _sy) :PROTON(_sx, _sy)
 
 	case fields::river:
 		new_dims(1000.0f, 700.0f);
-		max_frames = 88;
+		max_frames = 119;
 		frame_delay = 1;
 		break;
 
@@ -384,7 +391,7 @@ air::SHOT::SHOT(ammo _what, float _sx, float _sy, float _ex, float _ey, int _dam
 	{
 	case ammo::bomb:
 		new_dims(15.0f, 49.0f);
-		speed = nature_speed + 0.3f;
+		speed = nature_speed - 0.3f;
 		break;
 
 	case ammo::bullet:
@@ -402,6 +409,11 @@ bool air::SHOT::move(float gear)
 
 	if (type == ammo::bomb)
 	{
+		start.x += move_next_x * my_speed;
+		start.y += move_next_y * my_speed;
+
+		set_edges();
+
 		--altitude_delay;
 
 		if (altitude_delay <= 0)
@@ -409,8 +421,11 @@ bool air::SHOT::move(float gear)
 			altitude_delay = max_altitude_delay;
 			altitude -= 0.1f;
 
-			float width_specifier{ (rect.right - rect.left) * altitude };
-			float height_specifier{ (rect.bottom - rect.top) * altitude };
+			float width_specifier{ _width * altitude };
+			float height_specifier{ _height * altitude };
+
+			_width = width_specifier;
+			_height = height_specifier;
 
 			end.x = start.x + width_specifier;
 			end.y = start.y + height_specifier;
@@ -453,7 +468,13 @@ air::SHOT* air::SHOT::create(ammo what, float sx, float sy, float ex, float ey, 
 
 // EXPLOSION CLASS ***********************
 
-air::EXPLOSION::EXPLOSION(float _sx, float _sy) :PROTON(_sx, _sy, 100.0f, 114.0f) {};
+air::EXPLOSION::EXPLOSION(float _sx, float _sy, bool _mini) :PROTON(_sx, _sy, 100.0f, 114.0f) 
+{
+	is_mini = _mini;
+
+	if (is_mini)new_dims(16.7f, 19.0f);
+};
+
 int air::EXPLOSION::get_frame()
 {
 	--frame_delay;
@@ -467,14 +488,19 @@ int air::EXPLOSION::get_frame()
 	return frame;
 }
 
+bool air::EXPLOSION::mini_eplosion()const
+{
+	return is_mini;
+}
+
 void air::EXPLOSION::Release()
 {
 	delete this;
 }
 
-air::EXPLOSION* air::EXPLOSION::create(float sx, float sy)
+air::EXPLOSION* air::EXPLOSION::create(float sx, float sy, bool mini)
 {
-	return new EXPLOSION(sx, sy);
+	return new EXPLOSION(sx, sy, mini);
 }
 
 ///////////////////////////////////////////
@@ -484,6 +510,8 @@ air::EXPLOSION* air::EXPLOSION::create(float sx, float sy)
 air::HERO::HERO(float sx, float sy) :PROTON(sx, sy, 84.0f, 100.0f) 
 {
 	set_path(center.x, sky);
+
+	damage = 20;
 };
 
 void air::HERO::set_angle(dirs rotation_dir)
